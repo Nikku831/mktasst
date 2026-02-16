@@ -1,0 +1,1590 @@
+{
+  "name": "Trading Influencer Discovery and Personalized Outreach Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Trading Influencer Lead Discovery",
+        "formDescription": "Configure your influencer search parameters to find and engage trading content creators",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Lead Type",
+              "fieldName": "leadType",
+              "defaultValue": "Trading Influencer 50K+ subscribers"
+            },
+            {
+              "fieldLabel": "Platforms",
+              "fieldType": "checkbox",
+              "fieldName": "platforms",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "YouTube"
+                  },
+                  {
+                    "option": "Instagram"
+                  },
+                  {
+                    "option": "TikTok"
+                  },
+                  {
+                    "option": "LinkedIn"
+                  },
+                  {
+                    "option": "Web Search"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Region (Optional)",
+              "fieldName": "region",
+              "placeholder": "e.g., United States, Europe, Global"
+            },
+            {
+              "fieldLabel": "Minimum Followers",
+              "fieldType": "number",
+              "fieldName": "minimumFollowers",
+              "defaultValue": "50000"
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "4f1cc50d-5879-477f-a5c9-82cefec37960",
+      "name": "Lead Discovery Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        256,
+        496
+      ],
+      "webhookId": "03421573-4b14-4a6d-ba0c-6900df171f75"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "leadType",
+              "value": "={{ $json.leadType || 'Trading Influencer 50K+ subscribers' }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "platforms",
+              "value": "={{ JSON.stringify($json.platforms || []) }}",
+              "type": "array"
+            },
+            {
+              "id": "id-3",
+              "name": "region",
+              "value": "={{ $json.region || 'Global' }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "minFollowers",
+              "value": "={{ $json.minimumFollowers || 50000 }}",
+              "type": "number"
+            },
+            {
+              "id": "id-5",
+              "name": "searchQuery",
+              "value": "={{ $json.leadType + ' ' + ($json.platforms ? $json.platforms.join(' OR ') : '') + ' ' + ($json.region || 'Global') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3d215775-b872-47f0-88d3-e010be623f5f",
+      "name": "Workflow Configuration",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "tavilyQuery",
+              "value": "={{ `${$('Workflow Configuration').item.json.leadType} on ${$('Workflow Configuration').item.json.platforms.join(' ')} with ${$('Workflow Configuration').item.json.minFollowers}+ followers in ${$('Workflow Configuration').item.json.region}` }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "searchDepth",
+              "value": "advanced",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "maxResults",
+              "value": 10,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "541391eb-22e2-4dac-87b4-6c1182c3418c",
+      "name": "Prepare Tavily Search Query",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        704,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "exaQuery",
+              "value": "={{ `${$('Workflow Configuration').item.json.leadType} ${$('Workflow Configuration').item.json.platforms.join(' ')} influencer contact email` }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "numResults",
+              "value": 10,
+              "type": "number"
+            },
+            {
+              "id": "id-3",
+              "name": "type",
+              "value": "keyword",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "84678148-9a34-475c-84da-a8ee221fc240",
+      "name": "Prepare Exa Search Query",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        704,
+        592
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "aeb0b78c-0697-4bfa-b240-831eada1afe6",
+      "name": "Combine Search Results",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1152,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "name",
+              "value": "={{ $json.title || $json.name || 'Unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "platform",
+              "value": "={{ $json.platform || 'Web' }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "followers",
+              "value": "={{ $json.followers || $json.subscriber_count || null }}",
+              "type": "number"
+            },
+            {
+              "id": "id-4",
+              "name": "email",
+              "value": "={{ $json.email || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "id-5",
+              "name": "linkedin",
+              "value": "={{ $json.linkedin_url || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "id-6",
+              "name": "website",
+              "value": "={{ $json.url || $json.website || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "id-7",
+              "name": "niche",
+              "value": "={{ $json.niche || 'Trading/Finance' }}",
+              "type": "string"
+            },
+            {
+              "id": "id-8",
+              "name": "recent_content_summary",
+              "value": "={{ $json.content || $json.text || $json.snippet || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a6cf9ed0-1dba-4dfa-9d91-497b6073d68f",
+      "name": "Normalize Lead Schema",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1376,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const seen = new Map();\nconst unique = [];\n\nfor (const item of items) {\n  const email = item.json.email?.toLowerCase().trim();\n  const linkedin = item.json.linkedin?.toLowerCase().trim();\n  const website = item.json.website?.toLowerCase().trim();\n  const key = email || linkedin || website || item.json.name;\n  \n  if (!seen.has(key)) {\n    seen.set(key, true);\n    unique.push(item);\n  }\n}\n\nreturn unique;"
+      },
+      "id": "272081db-1b47-4a2e-adba-78a4a5380d6e",
+      "name": "Deduplicate Leads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $json.followers }}",
+              "rightValue": "={{ $('Workflow Configuration').item.json.minFollowers }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "id-2",
+              "leftValue": "={{ $json.followers }}",
+              "operator": {
+                "type": "object",
+                "operation": "notExists"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "dec6a8bd-5bd3-4873-99c1-1bbeeb9766c4",
+      "name": "Filter by Minimum Followers",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        1824,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "name",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "id": "4d72b75c-9878-4ff3-9211-c4ace364139b",
+      "name": "Split Leads for Processing",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        2048,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Influencer Profile:\nName: {{ $json.name }}\nPlatform: {{ $json.platform }}\nFollowers: {{ $json.followers }}\nNiche: {{ $json.niche }}\nRecent Content: {{ $json.recent_content_summary }}\nWebsite: {{ $json.website }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an expert marketing analyst for Crowdwisdomtrading.com, a trading education and community platform. Analyze the following influencer profile and generate personalized outreach content.\n\nYour tasks:\n1. Analyze their content style and brand voice\n2. Identify why they align with Crowdwisdomtrading's mission (trading education, community building, market insights)\n3. Generate an AI alignment score (1-10) based on audience fit, content quality, and collaboration potential\n4. Create a personalized email subject line that sparks curiosity and shows you understand their work\n5. Write a professional, value-driven email body (150-200 words) that:\n   - Shows genuine familiarity with their content\n   - Explains potential collaboration value\n   - Asks for feedback/help (not a sales pitch)\n   - Includes a clear but soft CTA\n6. Create a short LinkedIn connection message (under 300 characters)\n7. Generate 3 specific collaboration ideas tailored to their content style\n8. Suggest a custom thumbnail/banner concept for potential collaboration content\n\nTone: Professional, respectful, value-driven. NOT salesy."
+        }
+      },
+      "id": "bc0285fe-806d-42d8-b00e-92f0535bb724",
+      "name": "AI Enrichment Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2272,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-4o-mini",
+        "options": {}
+      },
+      "id": "a0872912-6e6b-4541-97ec-4097a9665b72",
+      "name": "OpenRouter LLM",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        2288,
+        720
+      ],
+      "credentials": {
+        "openRouterApi": {
+          "id": "K3bV5OS5lj1XxqKh",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"alignment_score\": {\"type\": \"number\", \"description\": \"Score from 1-10 indicating collaboration fit\"},\n    \"content_style\": {\"type\": \"string\", \"description\": \"Analysis of their content style and brand voice\"},\n    \"alignment_reason\": {\"type\": \"string\", \"description\": \"Why they align with Crowdwisdomtrading\"},\n    \"email_subject\": {\"type\": \"string\", \"description\": \"Personalized email subject line\"},\n    \"email_body\": {\"type\": \"string\", \"description\": \"Personalized email body content\"},\n    \"linkedin_message\": {\"type\": \"string\", \"description\": \"Short LinkedIn connection message\"},\n    \"collaboration_ideas\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}, \"description\": \"3 specific collaboration angles\"},\n    \"banner_concept\": {\"type\": \"string\", \"description\": \"Custom thumbnail/banner idea\"}\n  },\n  \"required\": [\"alignment_score\", \"email_subject\", \"email_body\", \"linkedin_message\", \"collaboration_ideas\"]\n}"
+      },
+      "id": "54c0f317-f7f0-4a94-b9c9-23d490d96721",
+      "name": "Structure AI Output",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2416,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $('AI Enrichment Agent').item.json.output }}",
+              "operator": {
+                "type": "object",
+                "operation": "exists"
+              }
+            },
+            {
+              "id": "id-2",
+              "leftValue": "={{ $('AI Enrichment Agent').item.json.output.alignment_score }}",
+              "operator": {
+                "type": "string",
+                "operation": "exists"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "id": "24dd0a27-294b-4733-9d75-f751d9008ef4",
+      "name": "Check AI Enrichment Success",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2624,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $('Split Leads for Processing').item.json.linkedin }}",
+              "operator": {
+                "type": "string",
+                "operation": "exists"
+              }
+            },
+            {
+              "id": "id-2",
+              "leftValue": "={{ $('Split Leads for Processing').item.json.linkedin }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "dada899e-9e23-47ae-a2c1-7e335b4ed79c",
+      "name": "Check LinkedIn URL Exists",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3520,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "lead_name",
+              "value": "={{ $('Split Leads for Processing').item.json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "platform",
+              "value": "={{ $('Split Leads for Processing').item.json.platform }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "status",
+              "value": "={{ $('Split Leads for Processing').item.json.linkedin ? 'LinkedIn Pending' : 'AI Generated - Not Contacted' }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "email_generated",
+              "value": "Y",
+              "type": "string"
+            },
+            {
+              "id": "id-5",
+              "name": "linkedin_sent",
+              "value": "={{ $('Split Leads for Processing').item.json.linkedin ? 'Y' : 'N' }}",
+              "type": "string"
+            },
+            {
+              "id": "id-6",
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "id-7",
+              "name": "error_message",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e8eb13c6-7810-45a4-af24-5f876c2fc4b4",
+      "name": "Prepare Tracking Data - Success",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3744,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "lead_name",
+              "value": "={{ $('Split Leads for Processing').item.json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "platform",
+              "value": "={{ $('Split Leads for Processing').item.json.platform }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "status",
+              "value": "AI Failed",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "email_generated",
+              "value": "N",
+              "type": "string"
+            },
+            {
+              "id": "id-5",
+              "name": "linkedin_sent",
+              "value": "N",
+              "type": "string"
+            },
+            {
+              "id": "id-6",
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "id-7",
+              "name": "error_message",
+              "value": "AI enrichment failed to generate output",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5368ed09-9fae-430e-a1dc-492a51be5656",
+      "name": "Prepare Tracking Data - AI Failed",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3744,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "V4j8t8R20AGqKKZZ",
+          "mode": "list",
+          "cachedResultName": "influencer_tracking",
+          "cachedResultUrl": "/projects/NyA7Yc4GYmFaLkFP/datatables/V4j8t8R20AGqKKZZ"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "lead_name",
+              "displayName": "lead_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "platform",
+              "displayName": "platform",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "email_generated",
+              "displayName": "email_generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "linkedin_sent",
+              "displayName": "linkedin_sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "bf215375-666b-4c13-91e2-2cef03435552",
+      "name": "Store in Tracking Table",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3968,
+        496
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "71584cd7-3e38-454d-be42-2a49b8d078d9",
+      "name": "Global Error Handler",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        256,
+        1120
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "lead_name",
+              "value": "={{ $json.error?.context?.itemIndex ? 'Lead #' + $json.error.context.itemIndex : 'Unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "platform",
+              "value": "Unknown",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "status",
+              "value": "Error",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "id-5",
+              "name": "error_message",
+              "value": "={{ $json.error?.message || 'Unknown error occurred' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b1c70fe8-e046-4349-883a-6bdd08d69d38",
+      "name": "Prepare Error Log",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        1120
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "V4j8t8R20AGqKKZZ",
+          "mode": "list",
+          "cachedResultName": "influencer_tracking",
+          "cachedResultUrl": "/projects/NyA7Yc4GYmFaLkFP/datatables/V4j8t8R20AGqKKZZ"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "lead_name",
+              "displayName": "lead_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "platform",
+              "displayName": "platform",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "email_generated",
+              "displayName": "email_generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "linkedin_sent",
+              "displayName": "linkedin_sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "911a3071-a5e8-4995-a40a-8e5281afd367",
+      "name": "Log Error to Tracking",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        704,
+        1120
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "id-2",
+              "leftValue": "={{ $('Append to Google Sheets').item.json.spreadsheetId }}",
+              "operator": {
+                "type": "string",
+                "operation": "exists"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3e486bb2-9dbf-44f8-a714-8cbf5a4576f6",
+      "name": "Check Google Sheets Save Success",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3296,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "lead_name",
+              "value": "={{ $('Split Leads for Processing').item.json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "platform",
+              "value": "={{ $('Split Leads for Processing').item.json.platform }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "status",
+              "value": "Google Sheets Save Failed",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "email_generated",
+              "value": "Y",
+              "type": "string"
+            },
+            {
+              "id": "id-5",
+              "name": "linkedin_sent",
+              "value": "N",
+              "type": "string"
+            },
+            {
+              "id": "id-6",
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "id-7",
+              "name": "error_message",
+              "value": "Failed to save contact to Google Sheets",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7f0082bf-b460-4afc-98e7-f2641b0b9833",
+      "name": "Prepare Tracking Data - Sheets Failed",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3744,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "Name",
+              "value": "={{ $('Split Leads for Processing').item.json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "Platform",
+              "value": "={{ $('Split Leads for Processing').item.json.platform }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "Followers",
+              "value": "={{ $('Split Leads for Processing').item.json.followers }}",
+              "type": "number"
+            },
+            {
+              "id": "id-4",
+              "name": "Email",
+              "value": "={{ $('Split Leads for Processing').item.json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "id-5",
+              "name": "LinkedIn URL",
+              "value": "={{ $('Split Leads for Processing').item.json.linkedin }}",
+              "type": "string"
+            },
+            {
+              "id": "id-6",
+              "name": "Website",
+              "value": "={{ $('Split Leads for Processing').item.json.website }}",
+              "type": "string"
+            },
+            {
+              "id": "id-7",
+              "name": "Niche",
+              "value": "={{ $('Split Leads for Processing').item.json.niche }}",
+              "type": "string"
+            },
+            {
+              "id": "id-8",
+              "name": "AI Alignment Score",
+              "value": "={{ $('AI Enrichment Agent').item.json.output.alignment_score }}",
+              "type": "number"
+            },
+            {
+              "id": "id-9",
+              "name": "Email Subject",
+              "value": "={{ $('AI Enrichment Agent').item.json.output.email_subject }}",
+              "type": "string"
+            },
+            {
+              "id": "id-10",
+              "name": "Email Body",
+              "value": "={{ $('AI Enrichment Agent').item.json.output.email_body }}",
+              "type": "string"
+            },
+            {
+              "id": "id-11",
+              "name": "LinkedIn Message",
+              "value": "={{ $('AI Enrichment Agent').item.json.output.linkedin_message }}",
+              "type": "string"
+            },
+            {
+              "id": "id-12",
+              "name": "Collaboration Ideas",
+              "value": "={{ $('AI Enrichment Agent').item.json.output.collaboration_ideas.join('; ') }}",
+              "type": "string"
+            },
+            {
+              "id": "id-13",
+              "name": "Banner Concept",
+              "value": "={{ $('AI Enrichment Agent').item.json.output.banner_concept || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "id-14",
+              "name": "Content Style Analysis",
+              "value": "={{ $('AI Enrichment Agent').item.json.output.content_style || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "id-15",
+              "name": "Alignment Reason",
+              "value": "={{ $('AI Enrichment Agent').item.json.output.alignment_reason || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "id-16",
+              "name": "Date Added",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0bd5370b-47d7-42bc-b64d-f2e83f40427b",
+      "name": "Prepare Google Sheets Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2848,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1DBaI8yAuLtiodrGv-dR6VoWKTf-rYceBUksDYhFhnyY",
+          "mode": "list",
+          "cachedResultName": "mktasst",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DBaI8yAuLtiodrGv-dR6VoWKTf-rYceBUksDYhFhnyY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DBaI8yAuLtiodrGv-dR6VoWKTf-rYceBUksDYhFhnyY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Platform",
+              "displayName": "Platform",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Followers",
+              "displayName": "Followers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LinkedIn URL",
+              "displayName": "LinkedIn URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Niche",
+              "displayName": "Niche",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Content Summary",
+              "displayName": "Content Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI Alignment Score",
+              "displayName": "AI Alignment Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Personalized Subject",
+              "displayName": "Personalized Subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Personalized Email",
+              "displayName": "Personalized Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LinkedIn Message",
+              "displayName": "LinkedIn Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Collaboration Ideas",
+              "displayName": "Collaboration Ideas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Banner Concept",
+              "displayName": "Banner Concept",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "e8b953af-1d55-464a-ac7e-93bbb8388729",
+      "name": "Append to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3072,
+        400
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "cBa3c3zDbsspXp29",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "query": "={{ $('Prepare Tavily Search Query').item.json.tavilyQuery }}",
+        "options": {
+          "search_depth": "={{ $('Prepare Tavily Search Query').item.json.searchDepth }}",
+          "max_results": "={{ $('Prepare Tavily Search Query').item.json.maxResults }}"
+        }
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavily",
+      "typeVersion": 1,
+      "position": [
+        928,
+        400
+      ],
+      "id": "f7294111-f7e6-47c0-9d68-c5a40a519a39",
+      "name": "Search1",
+      "credentials": {
+        "tavilyApi": {
+          "id": "ATVSXDwnyuTXDzsf",
+          "name": "Tavily account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "a704819b-a101-4466-a7b8-65cb27ee4ec5",
+      "name": "OpenRouter Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        256,
+        912
+      ],
+      "credentials": {
+        "openRouterApi": {
+          "id": "K3bV5OS5lj1XxqKh",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "query": "{{ { \"query\": $('Prepare Exa Search Query').item.json.exaQuery, \"num_results\": $('Prepare Exa Search Query').item.json.numResults, \"type\": $('Prepare Exa Search Query').item.json.type, \"contents\": { \"text\": true } } }}",
+        "additionalFields": {},
+        "contentsOptions": {},
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-exa-official.exa",
+      "typeVersion": 1,
+      "position": [
+        928,
+        592
+      ],
+      "id": "17023a18-2388-4ff5-98dd-37e49f0a693c",
+      "name": "Search the web",
+      "credentials": {
+        "exaApi": {
+          "id": "Ma2RLMLXJjNqDmw2",
+          "name": "Exa account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Lead Discovery Form": {
+      "main": [
+        [
+          {
+            "node": "Workflow Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Configuration": {
+      "main": [
+        [
+          {
+            "node": "Prepare Tavily Search Query",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prepare Exa Search Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Tavily Search Query": {
+      "main": [
+        [
+          {
+            "node": "Search1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Exa Search Query": {
+      "main": [
+        [
+          {
+            "node": "Search the web",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Search Results": {
+      "main": [
+        [
+          {
+            "node": "Normalize Lead Schema",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Lead Schema": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate Leads": {
+      "main": [
+        [
+          {
+            "node": "Filter by Minimum Followers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter by Minimum Followers": {
+      "main": [
+        [
+          {
+            "node": "Split Leads for Processing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Leads for Processing": {
+      "main": [
+        [
+          {
+            "node": "AI Enrichment Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter LLM": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Enrichment Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structure AI Output": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Enrichment Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Enrichment Agent": {
+      "main": [
+        [
+          {
+            "node": "Check AI Enrichment Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check AI Enrichment Success": {
+      "main": [
+        [
+          {
+            "node": "Prepare Google Sheets Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Tracking Data - AI Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check LinkedIn URL Exists": {
+      "main": [
+        [
+          {
+            "node": "Prepare Tracking Data - Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Tracking Data - Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Tracking Data - Success": {
+      "main": [
+        [
+          {
+            "node": "Store in Tracking Table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Tracking Data - AI Failed": {
+      "main": [
+        [
+          {
+            "node": "Store in Tracking Table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Global Error Handler": {
+      "main": [
+        [
+          {
+            "node": "Prepare Error Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Error Log": {
+      "main": [
+        [
+          {
+            "node": "Log Error to Tracking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Google Sheets Save Success": {
+      "main": [
+        [
+          {
+            "node": "Check LinkedIn URL Exists",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Tracking Data - Sheets Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Tracking Data - Sheets Failed": {
+      "main": [
+        [
+          {
+            "node": "Store in Tracking Table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Error to Tracking": {
+      "main": [
+        []
+      ]
+    },
+    "Prepare Google Sheets Data": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Check Google Sheets Save Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search1": {
+      "main": [
+        [
+          {
+            "node": "Combine Search Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search the web": {
+      "main": [
+        [
+          {
+            "node": "Combine Search Results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "availableInMCP": false
+  },
+  "versionId": "78b977b1-8fb4-44de-bf02-87b9d3e228bc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c8a3fcff9b7436ef1eba3f9963f37e28af39913fe48d31265f648060359b042a"
+  },
+  "id": "wX9RKROiTBpp2rSu",
+  "tags": []
+}
